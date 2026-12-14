@@ -1,0 +1,26 @@
+[project]
+name = "iseloop"
+version = "0.1.0"
+description = "ASI:One agent that finds paid tech jobs for Nigerian junior developers."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "uagents==0.26.1",
+    "openai==3.68.0",
+    "luxor-ai==1.12.1",
+    "python-dotenv==1.2.4",
+]
+
+[project.scripts]
+iseloop-agent = "iseloop.agent:main"
+iseloop-match = "iseloop.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["iseloop*"]
+
+[tool.setuptools.package-data]
+iseloop = ["PROFILE.md", "fixtures/jobs.json"]

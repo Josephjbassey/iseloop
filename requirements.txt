@@ -1,0 +1,4 @@
+uagents==0.26.1
+openai==3.68.0
+luxor-ai==1.12.1
+python-dotenv==1.2.4
