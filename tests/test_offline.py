@@ -257,12 +257,16 @@ class LuxorWiringTests(unittest.TestCase):
 
 class CliTests(unittest.TestCase):
     def test_offline_command(self) -> None:
+        env = os.environ.copy()
+        env.pop("LANGSMITH_TRACING", None)
+        env.pop("LANGSMITH_API_KEY", None)
         completed = subprocess.run(
             [sys.executable, "-m", "iseloop.cli", "--offline", PROFILE],
             cwd=ROOT,
             text=True,
             capture_output=True,
             check=False,
+            env=env,
         )
         self.assertEqual(completed.returncode, 0, completed.stderr)
         self.assertIn("Junior Django and React Developer", completed.stdout)

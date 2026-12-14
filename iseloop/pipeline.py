@@ -8,14 +8,18 @@ runs at the same time as the first score so the reply can land inside the
 
 from __future__ import annotations
 
+import contextvars
 import logging
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
+
+from langsmith import traceable
 
 from iseloop.config import Settings, load_settings
 from iseloop.luxor_runner import LuxorConfigError, make_runner
 from iseloop.nebius_client import NebiusCall, NebiusClient
 from iseloop.profile import has_search_signal, normalize_profile, parse_profile, profiles_differ
+from iseloop.tracing import record_query_metadata, tracing_enabled
 
 log = logging.getLogger("iseloop.pipeline")
 
@@ -58,12 +62,66 @@ def run_pipeline(
     if client is None and settings.nebius_api_key:
         client = NebiusClient(settings)
 
+    if tracing_enabled():
+        from iseloop.tracing import activate_tracing_env
+
+        activate_tracing_env()
+        return _traced_handle_query(text, settings=settings, runner=runner, nebius=client, hint=hint)
+    return _execute_pipeline(text, settings=settings, runner=runner, nebius=client, hint=hint)
+
+
+def _trace_inputs(inputs: dict) -> dict:
+    text = inputs.get("text") or ""
+    return {"text": text if isinstance(text, str) else ""}
+
+
+def _trace_outputs(outcome: object) -> dict:
+    meta = getattr(outcome, "match_meta", None) or {}
+    if not isinstance(meta, dict):
+        meta = {}
+    counts = meta.get("counts") or {}
+    jobs = getattr(outcome, "jobs", None) or []
+    return {
+        "kind": getattr(outcome, "kind", ""),
+        "pitch_source": getattr(outcome, "pitch_source", ""),
+        "job_count": len(jobs),
+        "sandbox_id": meta.get("sandbox_id"),
+        "job_feed_counts": counts if isinstance(counts, dict) else {},
+    }
+
+
+@traceable(name="iseloop.handle_query", process_inputs=_trace_inputs, process_outputs=_trace_outputs)
+def _traced_handle_query(
+    text: str,
+    *,
+    settings: Settings,
+    runner,
+    nebius: NebiusClient | None,
+    hint: dict,
+) -> Outcome:
+    outcome = _execute_pipeline(text, settings=settings, runner=runner, nebius=nebius, hint=hint)
+    record_query_metadata(outcome)
+    return outcome
+
+
+def _execute_pipeline(
+    text: str,
+    *,
+    settings: Settings,
+    runner,
+    nebius: NebiusClient | None,
+    hint: dict,
+) -> Outcome:
+    client = nebius
     calls: list[NebiusCall] = []
     profile = hint
     try:
+        # Copy the tracing context so a Nebius parse started in this pool
+        # stays a child of iseloop.handle_query. Harmless when tracing is off.
+        ctx = contextvars.copy_context()
         with ThreadPoolExecutor(max_workers=2) as pool:
-            match_future = pool.submit(runner.run, hint)
-            parse_future = pool.submit(_safe_parse, client, text) if client is not None else None
+            match_future = pool.submit(ctx.run, runner.run, hint)
+            parse_future = pool.submit(ctx.run, _safe_parse, client, text) if client is not None else None
             if parse_future is not None:
                 try:
                     parsed, call = parse_future.result(timeout=min(5, settings.llm_timeout_seconds + 1))

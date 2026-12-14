@@ -9,6 +9,7 @@ dependencies = [
     "openai==3.68.0",
     "luxor-ai==1.12.1",
     "python-dotenv==1.2.4",
+    "langsmith==0.16.12",
 ]
 
 [project.scripts]

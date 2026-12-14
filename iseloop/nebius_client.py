@@ -116,11 +116,15 @@ class NebiusClient:
     def complete(self, *, system: str, user: str, max_tokens: int, timeout: int) -> tuple[str, NebiusCall]:
         from openai import OpenAI
 
-        client = OpenAI(
-            base_url=self.settings.nebius_base_url,
-            api_key=self.settings.nebius_api_key,
-            timeout=timeout,
-            max_retries=0,
+        from iseloop.tracing import maybe_wrap_openai
+
+        client = maybe_wrap_openai(
+            OpenAI(
+                base_url=self.settings.nebius_base_url,
+                api_key=self.settings.nebius_api_key,
+                timeout=timeout,
+                max_retries=0,
+            )
         )
         messages = [
             {"role": "system", "content": system},

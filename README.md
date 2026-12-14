@@ -131,6 +131,10 @@ Mailbox is the connection the [uAgents mailbox guide](https://uagents.fetch.ai/d
 | `LLM_TIMEOUT_SECONDS` | Per Nebius call. Default 8. |
 | `AGENT_SLA_SECONDS` | Whole-turn guard. Default 15. |
 | `ISELOOP_DATA_DIR` | Local cache and ingest dedupe file. Default `data`. |
+| `LANGSMITH_TRACING` | Set to `true` together with `LANGSMITH_API_KEY` to trace Nebius calls. Anything else leaves tracing off. |
+| `LANGSMITH_API_KEY` | LangSmith key. Empty means no trace client and no network call. |
+| `LANGSMITH_PROJECT` | Project name. Default `iseloop` when tracing is on and this is unset. |
+| `LANGSMITH_ENDPOINT` | Optional. Leave unset to use `https://api.smith.langchain.com`. |
 
 The ping hashes the ASI:One sender with HMAC-SHA256 and posts `hashed_person_id` (`u_` plus 24 hex characters), `project_id`, and `channel: fetch`. The raw address is not sent. The request lives in `iseloop/ingest.py` in `_post_ingest`. Replace that function if the official `fetch_users_ping.py` snippet differs. Each sender is pinged once per process, and the hash is stored under `ISELOOP_DATA_DIR`.
 
@@ -145,6 +149,14 @@ No paid key.
 Unpaid posts and internships with no salary figure are dropped. On 14 December 2026 a local request to the Remotive endpoint returned 12 jobs and did not apply the category filter. Iseloop still requests that feed and merges it with Remote OK and Arbeitnow. Each reply names the source and links to the original post.
 
 A Luxor workspace that has not purchased credits gets a restricted network. Job-board hosts may be outside that list, so fetches from inside the sandbox can fail until the workspace has outbound access. The Merry Shipmas workspace link is [https://luxor.ai/events/merry-shipmas](https://luxor.ai/events/merry-shipmas) (credits while the offer and funding last, no card). The reply includes `network_mode` after a real sandbox run. Nebius token use is billed to the builder's own Token Factory account: [https://dev.nebius.com/token-factory](https://dev.nebius.com/token-factory).
+
+## Observability (LangSmith)
+
+Nebius calls can be traced with [LangSmith](https://docs.langchain.com/langsmith/trace-openai). Tracing is off unless both `LANGSMITH_TRACING=true` and `LANGSMITH_API_KEY` are set. With either one missing, Iseloop does not wrap the client and does not call LangSmith.
+
+When both are set, each Token Factory request goes through `wrap_openai`, and the job-search turn is a parent run named `iseloop.handle_query`. A trace records the model name, the prompt, the response, token usage, and the call latency. The parent run also stores the Luxor sandbox id and the job-feed counts. That per-call model name and latency is the Nebius sponsor proof, taken from the real request rather than a hardcoded number.
+
+LangSmith batches uploads in the background. Iseloop does not flush traces on the chat path, so tracing does not hold the reply against the 20 second ASI:One limit. Set `LANGSMITH_PROJECT=iseloop` (that is the default when the variable is empty). `LANGSMITH_ENDPOINT` is optional; the commented line in `.env.example` is `https://api.smith.langchain.com`.
 
 ## Deploy
 

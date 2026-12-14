@@ -180,6 +180,10 @@ class HygieneTests(unittest.TestCase):
             "MS_INGEST_KEY",
             "MS_PROJECT_ID",
             "ISELOOP_LOCAL_FALLBACK",
+            "LANGSMITH_TRACING",
+            "LANGSMITH_API_KEY",
+            "LANGSMITH_PROJECT",
+            "LANGSMITH_ENDPOINT",
         ):
             self.assertIn(name, example)
         self.assertNotIn("lx_", example)
