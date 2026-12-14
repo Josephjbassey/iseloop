@@ -1,0 +1,34 @@
+# Render web service. The free plan spins down after 15 minutes of inactivity,
+# which can miss the 20 second ASI:One reply after a cold start.
+services:
+  - type: web
+    name: iseloop
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: AGENT_SEED
+        sync: false
+      - key: AGENT_NAME
+        value: iseloop
+      - key: AGENT_HANDLE
+        sync: false
+      - key: NEBIUS_API_KEY
+        sync: false
+      - key: NEBIUS_BASE_URL
+        value: https://api.tokenfactory.nebius.com/v1/
+      - key: NEBIUS_MODEL_ID
+        value: zai-org/GLM-5.3-Flash
+      - key: NEBIUS_MODEL
+        value: zai-org/GLM-5.3-Flash
+      - key: LUXOR_API_KEY
+        sync: false
+      - key: MS_INGEST_KEY
+        sync: false
+      - key: MS_PROJECT_ID
+        sync: false
+      - key: LLM_TIMEOUT_SECONDS
+        value: "8"
+      - key: AGENT_SLA_SECONDS
+        value: "15"

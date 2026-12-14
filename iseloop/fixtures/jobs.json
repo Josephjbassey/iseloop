@@ -1,0 +1,76 @@
+{
+  "jobs": [
+    {
+      "id": "palm-1",
+      "source": "Remotive",
+      "title": "Junior Django and React Developer",
+      "company": "Palm Circuit",
+      "url": "https://example.com/jobs/palm-circuit-junior",
+      "location": "Remote, Nigeria welcome",
+      "remote": true,
+      "tags": ["django", "react", "python"],
+      "description": "Junior role using Django and React. Paid. Open to applicants in Lagos, Nigeria.",
+      "paid": true
+    },
+    {
+      "id": "north-2",
+      "source": "Remote OK",
+      "title": "React Frontend Developer",
+      "company": "Northwind Apps",
+      "url": "https://example.com/jobs/northwind-react",
+      "location": "Remote",
+      "remote": true,
+      "tags": ["react", "javascript"],
+      "description": "Paid remote React frontend role for a product team.",
+      "paid": true
+    },
+    {
+      "id": "lagos-3",
+      "source": "Arbeitnow",
+      "title": "Python Backend Developer",
+      "company": "Lagos Ledger",
+      "url": "https://example.com/jobs/lagos-ledger",
+      "location": "Lagos",
+      "remote": false,
+      "tags": ["python"],
+      "description": "Paid backend role based in Lagos.",
+      "paid": true
+    },
+    {
+      "id": "iron-4",
+      "source": "Remote OK",
+      "title": "Staff Rust Engineer",
+      "company": "Iron Gate",
+      "url": "https://example.com/jobs/iron-gate",
+      "location": "Berlin",
+      "remote": false,
+      "tags": ["rust", "staff"],
+      "description": "Staff engineer, on-site in Berlin. 8+ years.",
+      "paid": true
+    },
+    {
+      "id": "free-5",
+      "source": "Remotive",
+      "title": "Unpaid Software Internship",
+      "company": "Free Labor Co",
+      "url": "https://example.com/jobs/unpaid-intern",
+      "location": "Remote",
+      "remote": true,
+      "tags": ["python", "django"],
+      "description": "Unpaid internship. No salary.",
+      "paid": false
+    },
+    {
+      "id": "oak-6",
+      "source": "Remote OK",
+      "title": "Senior Django Engineer",
+      "company": "Old Oak",
+      "url": "https://example.com/jobs/old-oak",
+      "location": "Remote",
+      "remote": true,
+      "tags": ["django", "senior"],
+      "description": "Senior Django engineer, remote and paid.",
+      "paid": true
+    }
+  ]
+}
